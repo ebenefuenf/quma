@@ -33,20 +33,24 @@ the matching driver:
 ::
     
     # PostgreSQL with psycopg 3
-    pip install quma psycopg
+    pip install "quma[psycopg]"
     # PostgreSQL with psycopg2
-    pip install quma psycopg2
+    pip install "quma[psycopg2]"
 
     # MySQL/MariaDB
-    pip install quma mysqlclient
+    pip install "quma[mysqlclient]"
     # MySQL/MariaDB, async API only
-    pip install quma asyncmy
+    pip install "quma[asyncmy]"
 
     # SQLite needs nothing for the sync API. Async API only:
-    pip install quma aiosqlite
+    pip install "quma[aiosqlite]"
 
 The :doc:`async API <async>` needs psycopg 3, asyncmy for MySQL/MariaDB or
 aiosqlite for SQLite.
+
+These extras also require the oldest driver versions quma works with:
+mysqlclient 2.2, asyncmy 0.2.17 and aiosqlite 0.22. If you install a driver
+another way, make sure it is at least that version.
 
 Templates for dynamic SQL
 -------------------------

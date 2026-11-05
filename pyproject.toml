@@ -40,9 +40,9 @@ dev = ["ruff", "ty==0.0.92"]
 templates = ["mako"]
 psycopg2 = ["psycopg2"]
 psycopg = ["psycopg"]
-mysqlclient = ["mysqlclient"]
-asyncmy = ["asyncmy"]
-aiosqlite = ["aiosqlite"]
+mysqlclient = ["mysqlclient>=2.2"]
+asyncmy = ["asyncmy>=0.2.17"]
+aiosqlite = ["aiosqlite>=0.22"]
 
 [project.urls]
 Homepage = "https://github.com/ebenefuenf/quma"

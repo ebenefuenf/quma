@@ -1510,15 +1510,15 @@ test = [
 
 [package.metadata]
 requires-dist = [
-    { name = "aiosqlite", marker = "extra == 'aiosqlite'" },
+    { name = "aiosqlite", marker = "extra == 'aiosqlite'", specifier = ">=0.22" },
     { name = "anyio", marker = "extra == 'test'" },
-    { name = "asyncmy", marker = "extra == 'asyncmy'" },
+    { name = "asyncmy", marker = "extra == 'asyncmy'", specifier = ">=0.2.17" },
     { name = "fastapi", marker = "extra == 'test'", specifier = ">=0.121" },
     { name = "httpx2", marker = "extra == 'test'" },
     { name = "hypothesis", marker = "extra == 'test'" },
     { name = "litestar", marker = "extra == 'test'" },
     { name = "mako", marker = "extra == 'templates'" },
-    { name = "mysqlclient", marker = "extra == 'mysqlclient'" },
+    { name = "mysqlclient", marker = "extra == 'mysqlclient'", specifier = ">=2.2" },
     { name = "psycopg", marker = "extra == 'psycopg'" },
     { name = "psycopg2", marker = "extra == 'psycopg2'" },
     { name = "pytest", marker = "extra == 'test'" },

@@ -5,6 +5,10 @@ quma Changelog
 Unreleased
 ----------
 
+- The extras ``mysqlclient``, ``asyncmy`` and ``aiosqlite`` require the oldest
+  versions quma works with: 2.2, 0.2.17 and 0.22. Older ones fail on connecting
+  (mysqlclient, aiosqlite) or in streams (asyncmy). The docs now install drivers
+  through the extras.
 - With ``placeholders='native'`` on PostgreSQL, a driver placeholder directly after
   ``E``, like ``E%(value)s``, raises ``PlaceholderError``, as ``E:value`` does in the
   default mode. A backslash in the value could end the string and run the rest as
