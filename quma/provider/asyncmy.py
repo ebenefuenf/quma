@@ -28,17 +28,24 @@ from ..rows import (
 
 class Rows:
     row_class = Row
+    _indexed = None
+    _index = None
 
-    async def _do_get_result(self: Any):
-        await super()._do_get_result()
-        self._index = column_index(self.description)
-        if self._rows:
-            self._rows = [self._conv_row(row) for row in self._rows]
+    def _converted(self: Any, rows):
+        if self._indexed is not self.description:
+            self._indexed = self.description
+            self._index = column_index(self.description)
+        return [self.row_class(row, self._index) for row in rows]
 
-    def _conv_row(self: Any, row):
-        if row is None:
-            return None
-        return self.row_class(row, self._index)
+    async def fetchone(self: Any):
+        row = await super().fetchone()
+        return None if row is None else self._converted((row,))[0]
+
+    async def fetchmany(self: Any, size=None):
+        return self._converted(await super().fetchmany(size))
+
+    async def fetchall(self: Any):
+        return self._converted(await super().fetchall())
 
 
 class RowCursor(Rows, Cursor):
