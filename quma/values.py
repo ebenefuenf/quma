@@ -29,6 +29,18 @@ from . import exc
 # the servers refuse (scanned): 0x80, 0xA0, 0xFD, 0xFE and 0xFF.
 _NOT_IN_SERVERS_CP932 = frozenset(b"\x80\xa0\xfd\xfe\xff".decode("cp932"))
 
+# quma refuses this value before it reaches the server. With a dict, asyncmy's
+# prepared statements, which don't need quma's escaping, stay out of it.
+ESCAPING_CHECK = ("SELECT %(value)s", {"value": object()})
+
+
+def skipped_escaping(driver: str) -> exc.APIError:
+    return exc.APIError(
+        f"This version of {driver} doesn't pass values through quma's "
+        "escaping, so a value could run as SQL. Install a version quma "
+        "works with."
+    )
+
 
 def plain(value: Any, encoders: Container[type]) -> Any:
     """Return ``value`` as a type the driver handles correctly: text, bytes, a

@@ -489,3 +489,53 @@ def test_is_text():
     for byte in (b"\x80", b"\xa0", b"\xfd", b"\xfe", b"\xff"):
         assert byte.decode("cp932")
         assert not quma_values.is_text(byte + b"\\", "cp932")
+
+
+@pytest.mark.mysql
+@pytest.mark.parametrize("scheme", ["mysqlclient", "mysqlclient+pool"])
+def test_mysqlclient_refuses_a_driver_that_skips_the_escaping(
+    monkeypatch, scheme
+):
+    provider = pytest.importorskip("quma.provider.mysqlclient")
+    monkeypatch.delattr(provider.EscapingConnection, "literal")
+    db = Database(util.MYSQL_URI.replace("mysqlclient", scheme, 1))
+    with pytest.raises(exc.APIError, match="escaping"):
+        db.cursor()
+    stats = db.pool_stats()
+    assert stats is None or stats.in_use == 0
+    monkeypatch.undo()
+    with db.cursor as cur:
+        assert cur.query("SELECT 1 AS a").value() == 1
+    db.close()
+
+
+@pytest.mark.mysql
+@pytest.mark.anyio
+@pytest.mark.parametrize("scheme", ["asyncmy", "asyncmy+pool"])
+async def test_asyncmy_refuses_a_driver_that_skips_the_escaping(
+    monkeypatch, scheme
+):
+    provider = pytest.importorskip("quma.provider.asyncmy")
+    monkeypatch.delattr(provider.EscapingConnection, "escape")
+    db = AsyncDatabase(ASYNCMY_URI.replace("asyncmy", scheme, 1))
+    with pytest.raises(exc.APIError, match="escaping"):
+        await db.cursor()
+    stats = db.pool_stats()
+    assert stats is None or stats.in_use == 0
+    monkeypatch.undo()
+    async with db.cursor as cur:
+        assert await cur.query("SELECT 1 AS a").value() == 1
+    await db.close()
+
+
+@pytest.mark.mysql
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "options", [{}, {"placeholders": "native"}], ids=["named", "native"]
+)
+async def test_asyncmy_connects_with_prepared_statements(options):
+    db = AsyncDatabase(ASYNCMY_URI, stmt_cache_size=8, **options)
+    async with db.cursor as cur:
+        await cur.execute("SELECT %s AS a", (1,))
+        assert (await cur.fetchall())[0]["a"] == 1
+    await db.close()

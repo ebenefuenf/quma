@@ -111,7 +111,19 @@ class Connection(conn.Connection):
             raise errors.connection_error(e, self.dialect) from e
         except LookupError as e:
             raise errors.no_codec(e) from e
+        self._check_escaping(conn)
         return self.disable_autocommit(conn)
+
+    def _check_escaping(self, conn):
+        cursor = conn.cursor()
+        try:
+            cursor.execute(*values.ESCAPING_CHECK)
+            raise values.skipped_escaping("mysqlclient")
+        except exc.ProgrammingError:
+            cursor.close()
+        except BaseException:
+            conn.close()
+            raise
 
     def enable_autocommit_if(self, autocommit, conn):
         if autocommit:

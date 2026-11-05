@@ -151,9 +151,21 @@ class AsyncConnection(conn.AsyncConnection):
             raise errors.connection_error(e, self.dialect) from e
         except LookupError as e:
             raise errors.no_codec(e) from e
+        await self._check_escaping(conn)
         if init_command:
             await self._init_command(conn, init_command)
         return await self.disable_autocommit(conn)
+
+    async def _check_escaping(self, conn):
+        cursor = conn.cursor()
+        try:
+            await cursor.execute(*values.ESCAPING_CHECK)
+            raise values.skipped_escaping("asyncmy")
+        except exc.ProgrammingError:
+            await cursor.close()
+        except BaseException:
+            conn.close()
+            raise
 
     async def _init_command(self, conn, command):
         try:
