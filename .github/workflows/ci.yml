@@ -6,6 +6,10 @@ on:
       - main
       - next
   pull_request:
+  # Installs the newest drivers, so this notices a release that breaks quma.
+  schedule:
+    - cron: "37 4 * * 1"
+  workflow_dispatch:
 
 jobs:
   test:
